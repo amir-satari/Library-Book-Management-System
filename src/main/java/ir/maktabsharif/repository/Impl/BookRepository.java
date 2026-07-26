@@ -7,6 +7,9 @@ import ir.maktabsharif.repository.interfaces.BookGenericRepository;
 import ir.maktabsharif.util.JPAConnection;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityTransaction;
+import jakarta.persistence.TypedQuery;
+
+import java.util.List;
 
 public class BookRepository implements BookGenericRepository {
     @Override
@@ -45,7 +48,7 @@ public class BookRepository implements BookGenericRepository {
         try {
             tx.begin();
 
-            Book book1 = findById(book.getId());
+            Book book1 = em.find(Book.class,book.getId());
 
             book1.setTitle(book.getTitle());
             book1.setAuthor(book.getAuthor());
@@ -73,8 +76,7 @@ public class BookRepository implements BookGenericRepository {
 
         try {
             tx.begin();
-            Book book = findById(integer);
-            em.remove(book.getId());
+            em.remove(em.find(Book.class,integer));
             tx.commit();
         } catch (Exception e) {
             if (tx.isActive()){
@@ -83,5 +85,20 @@ public class BookRepository implements BookGenericRepository {
             throw new BookNotFoundException("Book not found exception for delete");
         }
 
+    }
+
+    @Override
+    public List<Book> findAll() {
+        EntityManager em = JPAConnection.createEntityManager();
+
+        try {
+            String query = "SELECT b FROM Book b";
+
+            TypedQuery<Book> books =  em.createQuery(query,Book.class);
+
+            return books.getResultList();
+        }finally {
+            em.close();
+        }
     }
 }

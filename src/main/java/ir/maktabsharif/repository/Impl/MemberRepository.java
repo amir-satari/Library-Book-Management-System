@@ -49,7 +49,7 @@ public class MemberRepository implements MemberGenericRepository {
         try {
             tx.begin();
 
-            Member member1 = findById(member.getId());
+            Member member1 = em.find(Member.class,member);
 
             member1.setFullName(member.getFullName());
             member1.setPhoneNumber(member.getPhoneNumber());
@@ -73,8 +73,7 @@ public class MemberRepository implements MemberGenericRepository {
 
         try {
             tx.begin();
-            Member member = findById(integer);
-            em.remove(member.getId());
+            em.remove(em.find(Member.class,integer));
             tx.commit();
         } catch (Exception e) {
             if (tx.isActive()){
